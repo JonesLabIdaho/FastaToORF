@@ -354,7 +354,9 @@ int main( int argc, char* argv[] )
 	std::string remove_Ns_string, remove_stop_string;
 	bool remove_Ns;
 	bool remove_stop;
-
+	bool forward_only = false;
+	std::string forward_only_string = "n";
+	
 	char *line = new char[1000000];
 
 	std::string InFileName;
@@ -408,6 +410,8 @@ int main( int argc, char* argv[] )
 				requireATG_string = tempstring2;
 			if (tempstring1 == "-r")
 				remove_Ns_string = tempstring2;
+			if (tempstring1 == "-f")
+				forward_only_string = tempstring2;
 			if (tempstring1 == "-s")
 				remove_stop_string = tempstring2;
 		}
@@ -425,6 +429,7 @@ int main( int argc, char* argv[] )
 		std::cout << "-a:\trequire ATG at the beginning of each ORF (y or n) [default: n]\n";
 		std::cout << "-r:\tremove DNA sequences containing ambiguous bases (y or n) [default: n]\n";
 		std::cout << "-s:\tremove stop codons (y or n) [default: n]\n";
+		std::cout << "-f:\tforward reading frames only (y or n) [default: n]\n";
 		std::cout << "no arguments:\tinteractive mode\n";
 		std::cout << "\nenter any character to exit\n";
 
@@ -469,6 +474,7 @@ int main( int argc, char* argv[] )
 	else
 		remove_stop = true;
 
+	forward_only = (forward_only_string[0] == 'y' || forward_only_string[0] == 'Y');
 	std::stringstream tempss(min_orf_length_string);
 	tempss >> min_orf_length;
 
@@ -656,7 +662,7 @@ int main( int argc, char* argv[] )
 			verylongestorfstart = -1;
 			verylongestorfend = -1;
 			verylongestorfforward = true;
-			for (j = 0; j < 6; j++)
+			for (j = 0; j < (forward_only ? 3 : 6); j++)
 			{
 				if (longestORF[j] > verylongestorf)
 				{
